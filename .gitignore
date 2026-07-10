@@ -1,0 +1,50 @@
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+*. tmp
+
+# Carpetas de dependencias
+node_modules/
+vendor/
+
+# Archivos temporales y logs
+*.log
+*.cache
+*.temp
+. temp/
+
+# Configuración personal
+.env
+.env.local
+config.local.js
+config.local.php
+
+# Documentación privada de desarrollo
+DEVELOPMENT_LOG.md
+
+# Archivos de migración y verificación (no subir)
+migration-plan.md
+VERIFICACION_INICIO.md
+
+# Editores de código
+.vscode/
+. idea/
+*. sublime-project
+*.sublime-workspace
+
+# Respaldos
+*. bak
+*~
+*.swp
+*.swo
+
+# Bases de datos locales (no subir bases de datos reales)
+*.sqlite
+*.db
+# Permitir archivos SQL
+!marketworld_base_de_datos/
+
+# Archivos generados
+dist/
+build/

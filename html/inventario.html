@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketWorld - Inventario | Gestión de Productos</title>
+    <meta name="description" content="Gestiona tu inventario de productos, categorías y movimientos de stock en MarketWorld">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Hoja de estilos módulo inventario -->
+    <link rel="stylesheet" href="../css/inventario.css">
+    <link rel="stylesheet" href="../css/notifications.css">
+</head>
+<body>
+    <!-- Skip link -->
+    <a href="#mainContent" class="skip-link">Saltar al contenido principal</a>
+
+    <div class="app-container">
+        <!-- Barra de navegación lateral -->
+        <aside class="sidebar" id="sidebar" role="navigation" aria-label="Navegación principal">
+            <div class="sidebar-header">
+                <div class="brand">MarketWorld</div>
+                <button class="sidebar-toggle d-md-none" id="sidebarToggle" aria-label="Cerrar menú" aria-expanded="true">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+            <nav aria-label="Menú principal">
+                <ul class="nav flex-column mt-4">
+                    <li class="nav-item">
+                        <a class="nav-link" href="inicio.html"><i class="bi bi-house-door" aria-hidden="true"></i> <span class="nav-text">Inicio</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html"><i class="bi bi-speedometer2" aria-hidden="true"></i> <span class="nav-text">Dashboard</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="inventario.html" aria-current="page"><i class="bi bi-box-seam" aria-hidden="true"></i> <span class="nav-text">Inventario</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="facturacion.html"><i class="bi bi-receipt" aria-hidden="true"></i> <span class="nav-text">Facturación</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="contabilidad.html"><i class="bi bi-cash-coin" aria-hidden="true"></i> <span class="nav-text">Contabilidad</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="compras.html"><i class="bi bi-cart" aria-hidden="true"></i> <span class="nav-text">Compras</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="crm.html"><i class="bi bi-people" aria-hidden="true"></i> <span class="nav-text">CRM</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="reporte.html"><i class="bi bi-bar-chart" aria-hidden="true"></i> <span class="nav-text">Reportes</span></a>
+                    </li>
+                    <li class="nav-item mt-4">
+                        <a class="nav-link" href="configuracion.html"><i class="bi bi-gear" aria-hidden="true"></i> <span class="nav-text">Configuración</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-danger" href="#" id="logoutBtn"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> <span class="nav-text">Cerrar Sesión</span></a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Contenido principal -->
+        <div class="main-content-wrapper">
+            <header class="top-bar" role="banner">
+                <button class="btn btn-link d-md-none" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">
+                    <i class="bi bi-list fs-3" aria-hidden="true"></i>
+                </button>
+                
+                <div class="search-bar" role="search">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <label for="searchProduct" class="visually-hidden">Buscar productos</label>
+                    <input id="searchProduct" type="search" class="form-control" placeholder="Buscar por SKU, nombre, categoría...">
+                </div>
+                
+                <div class="user-info">
+                    <div class="notification-container position-relative me-3">
+                        <button class="btn btn-link position-relative" id="notificationBell" aria-label="Notificaciones">
+                            <i class="bi bi-bell fs-5" aria-hidden="true"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationBadge" style="display: none;">0</span>
+                        </button>
+                        <div class="notification-dropdown" id="notificationDropdown" style="display: none;">
+                            <div id="notificationsList"></div>
+                        </div>
+                    </div>
+                    <div class="dropdown">
+                        <button class="btn btn-link text-decoration-none d-flex align-items-center" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="https://ui-avatars.com/api/?name=Admin+User&background=0d6ef0&color=fff" alt="Avatar Admin User" width="40" height="40">
+                            <div class="ms-2 text-start">
+                                <div class="fw-bold text-dark" id="userName">Admin User</div>
+                                <div class="small text-muted" id="userRole">Administrador</div>
+                            </div>
+                            <i class="bi bi-chevron-down ms-2 text-muted"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li><a class="dropdown-item" href="configuracion.html"><i class="bi bi-person-circle me-2"></i>Mi Perfil</a></li>
+                            <li><a class="dropdown-item" href="configuracion.html"><i class="bi bi-gear me-2"></i>Configuración</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="#" id="logoutBtnTop"><i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <main id="mainContent" class="main-content" role="main">
+                <!-- NUEVO: Dashboard de KPIs Visuales -->
+                <section class="dashboard-kpis mb-4" aria-label="Indicadores clave de inventario">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="kpi-card kpi-total">
+                                <div class="kpi-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></div>
+                                <div class="kpi-value" id="kpiTotalProductos">0</div>
+                                <div class="kpi-label">Productos Totales</div>
+                                <div class="kpi-trend positive" id="kpiTrendProductos"><i class="bi bi-arrow-up"></i> Cargando...</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="kpi-card kpi-value-amount">
+                                <div class="kpi-icon"><i class="bi bi-currency-dollar" aria-hidden="true"></i></div>
+                                <div class="kpi-value" id="kpiValorTotal">$0</div>
+                                <div class="kpi-label">Valor Total Inventario</div>
+                                <div class="kpi-trend positive" id="kpiTrendValor"><i class="bi bi-arrow-up"></i> Calculando...</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="kpi-card kpi-alert">
+                                <div class="kpi-icon"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></div>
+                                <div class="kpi-value" id="kpiStockBajo">0</div>
+                                <div class="kpi-label">Productos Stock Bajo</div>
+                                <div class="kpi-trend negative" id="kpiTrendStock"><i class="bi bi-arrow-down"></i> Verificando...</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="kpi-card kpi-movement">
+                                <div class="kpi-icon"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></div>
+                                <div class="kpi-value" id="kpiMovimientos">0</div>
+                                <div class="kpi-label">Movimientos Hoy</div>
+                                <div class="kpi-trend" id="kpiTrendMovimientos">Sin movimientos</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Pestañas -->
+                <nav aria-label="Pestañas de inventario">
+                    <ul class="nav nav-tabs mb-4" style="background: white; padding: 10px; border-radius: 10px;">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-bs-toggle="tab" href="#productos" role="tab" style="color: #495057;">
+                                <i class="bi bi-grid" aria-hidden="true"></i> Productos
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#categorias" role="tab" style="color: #495057;">
+                                <i class="bi bi-folder" aria-hidden="true"></i> Categorías
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#movimientos" role="tab" style="color: #495057;">
+                                <i class="bi bi-arrow-left-right" aria-hidden="true"></i> Movimientos
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#ajustes" role="tab" style="color: #495057;">
+                                <i class="bi bi-sliders" aria-hidden="true"></i> Ajustes
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#reportes" role="tab" style="color: #495057;">
+                                <i class="bi bi-graph-up" aria-hidden="true"></i> Reportes
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <div class="tab-content">
+                    <!-- Pestaña Productos MEJORADA -->
+                    <section class="tab-pane fade show active" id="productos" role="tabpanel">
+                        <div class="content-container">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h2 class="section-title mb-0">Gestión de Productos</h2>
+                                <div class="btn-group">
+                                    <button class="btn btn-outline-success" id="btnImportExcel" aria-label="Importar desde Excel">
+                                        <i class="bi bi-file-earmark-excel me-2" aria-hidden="true"></i> Importar Excel
+                                    </button>
+                                    <button class="btn btn-outline-secondary" id="btnExportExcel" aria-label="Exportar a Excel">
+                                        <i class="bi bi-download me-2" aria-hidden="true"></i> Exportar
+                                    </button>
+                                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#productModal" aria-label="Agregar nuevo producto">
+                                        <i class="bi bi-plus-circle me-2" aria-hidden="true"></i> Nuevo Producto
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- NUEVO: Filtros Avanzados -->
+                            <div class="advanced-filters mb-4">
+                                <div class="row g-3">
+                                    <div class="col-md-3">
+                                        <label for="filterCategoria" class="form-label">Categoría</label>
+                                        <select id="filterCategoria" class="form-select">
+                                            <option value="">Todas las categorías</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label for="filterEstado" class="form-label">Estado</label>
+                                        <select id="filterEstado" class="form-select">
+                                            <option value="">Todos</option>
+                                            <option value="activo">Activos</option>
+                                            <option value="inactivo">Inactivos</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label for="filterStock" class="form-label">Stock</label>
+                                        <select id="filterStock" class="form-select">
+                                            <option value="">Todos</option>
+                                            <option value="ok">Stock OK</option>
+                                            <option value="bajo">Stock Bajo</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="filterSearch" class="form-label">Buscar</label>
+                                        <input type="text" id="filterSearch" class="form-control" placeholder="Nombre o código...">
+                                    </div>
+                                    <div class="col-md-2 d-flex align-items-end">
+                                        <button class="btn btn-primary w-100" id="btnFilter">
+                                            <i class="bi bi-funnel me-2" aria-hidden="true"></i> Filtrar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Alertas de Stock Bajo -->
+                            <div id="lowStockAlerts"></div>
+
+                            <!-- Lista de productos -->
+                            <div class="row" id="productsList">
+                                <!-- Los productos se cargan dinámicamente con JS -->
+                            </div>
+                            
+                            <!-- Tabla de productos mejorada (legacy) -->
+                            <div class="table-responsive" style="display:none;">
+                                <table class="table product-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">
+                                                <input type="checkbox" class="form-check-input" id="selectAll" aria-label="Seleccionar todos">
+                                            </th>
+                                            <th scope="col">Producto</th>
+                                            <th scope="col">SKU / Código</th>
+                                            <th scope="col">Categoría</th>
+                                            <th scope="col">Stock</th>
+                                            <th scope="col">Ubicación</th>
+                                            <th scope="col">Precio Compra</th>
+                                            <th scope="col">Precio Venta</th>
+                                            <th scope="col">Estado</th>
+                                            <th scope="col">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><input type="checkbox" class="form-check-input row-select"></td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="product-img me-3">
+                                                        <img src="https://via.placeholder.com/50" alt="Laptop HP ProBook" width="50" height="50">
+                                                    </div>
+                                                    <div>
+                                                        <div class="fw-bold">Laptop HP ProBook</div>
+                                                        <div class="text-muted small">Intel i7, 16GB RAM</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div>ELEC-1001</div>
+                                                <div class="text-muted small">
+                                                    <i class="bi bi-upc-scan me-1" aria-hidden="true"></i> 7891234567890
+                                                </div>
+                                            </td>
+                                            <td><span class="badge bg-primary">Electrónicos</span></td>
+                                            <td>
+                                                <div class="stock-indicator">
+                                                    <div class="stock-ok">25</div>
+                                                    <div class="small text-muted">Min: 5</div>
+                                                    <div class="progress mt-1" style="height: 4px;">
+                                                        <div class="progress-bar bg-success" style="width: 80%"></div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <i class="bi bi-geo-alt me-1" aria-hidden="true"></i> Bodega A - Est. 12
+                                            </td>
+                                            <td>$1,150.00</td>
+                                            <td class="fw-bold text-success">$1,250.00</td>
+                                            <td><span class="badge bg-success">Activo</span></td>
+                                            <td>
+                                                <div class="btn-group">
+                                                    <button class="btn btn-sm btn-outline-primary" title="Ver detalles" aria-label="Ver detalles">
+                                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-warning" title="Editar" aria-label="Editar">
+                                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-info" title="Imprimir código" aria-label="Imprimir código de barras">
+                                                        <i class="bi bi-printer" aria-hidden="true"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-danger" title="Eliminar" aria-label="Eliminar">
+                                                        <i class="bi bi-trash" aria-hidden="true"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><input type="checkbox" class="form-check-input row-select"></td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="product-img me-3">
+                                                        <img src="https://via.placeholder.com/50" alt="Mouse Inalámbrico" width="50" height="50">
+                                                    </div>
+                                                    <div>
+                                                        <div class="fw-bold">Mouse Inalámbrico</div>
+                                                        <div class="text-muted small">Logitech M280</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div>ELEC-1002</div>
+                                                <div class="text-muted small">
+                                                    <i class="bi bi-upc-scan me-1" aria-hidden="true"></i> 7891234567891
+                                                </div>
+                                            </td>
+                                            <td><span class="badge bg-info">Accesorios</span></td>
+                                            <td>
+                                                <div class="stock-indicator">
+                                                    <div class="stock-low">3</div>
+                                                    <div class="small text-muted">Min: 10</div>
+                                                    <div class="progress mt-1" style="height: 4px;">
+                                                        <div class="progress-bar bg-danger" style="width: 30%"></div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <i class="bi bi-geo-alt me-1" aria-hidden="true"></i> Bodega B - Est. 5
+                                            </td>
+                                            <td>$18.00</td>
+                                            <td class="fw-bold text-success">$25.00</td>
+                                            <td><span class="badge bg-warning text-dark">Stock Bajo</span></td>
+                                            <td>
+                                                <div class="btn-group">
+                                                    <button class="btn btn-sm btn-outline-primary" aria-label="Ver detalles">
+                                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-warning" aria-label="Editar">
+                                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-info" aria-label="Imprimir código">
+                                                        <i class="bi bi-printer" aria-hidden="true"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-danger" aria-label="Eliminar">
+                                                        <i class="bi bi-trash" aria-hidden="true"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- NUEVO: Paginación -->
+                            <nav aria-label="Paginación de productos">
+                                <ul class="pagination justify-content-center">
+                                    <li class="page-item disabled"><a class="page-link" href="#">Anterior</a></li>
+                                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                                    <li class="page-item"><a class="page-link" href="#">Siguiente</a></li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </section>
+
+                    <!-- NUEVA Pestaña: Reportes con Gráficos -->
+                    <section class="tab-pane fade" id="reportes" role="tabpanel">
+                        <div class="content-container">
+                            <h2 class="section-title">Reportes y Analítica de Inventario</h2>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="chart-card">
+                                        <h5>Rotación de Inventario</h5>
+                                        <canvas id="rotationChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="chart-card">
+                                        <h5>Valorización por Categoría</h5>
+                                        <canvas id="valuationChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mt-4">
+                                <div class="col-md-12">
+                                    <div class="chart-card">
+                                        <h5>Movimientos de Inventario (Últimos 30 días)</h5>
+                                        <canvas id="movementsChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- NUEVO: Top productos -->
+                            <div class="row mt-4">
+                                <div class="col-md-6">
+                                    <div class="content-container">
+                                        <h5 class="mb-3">Top 10 Productos Más Vendidos</h5>
+                                        <ul class="top-products-list">
+                                            <li>
+                                                <div class="product-rank">1</div>
+                                                <div class="product-info">
+                                                    <div class="fw-bold">Laptop HP ProBook</div>
+                                                    <div class="text-muted small">125 unidades vendidas</div>
+                                                </div>
+                                                <div class="product-value">$156,250</div>
+                                            </li>
+                                            <li>
+                                                <div class="product-rank">2</div>
+                                                <div class="product-info">
+                                                    <div class="fw-bold">Mouse Inalámbrico</div>
+                                                    <div class="text-muted small">320 unidades vendidas</div>
+                                                </div>
+                                                <div class="product-value">$8,000</div>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="content-container">
+                                        <h5 class="mb-3">Productos con Menor Rotación</h5>
+                                        <ul class="top-products-list low-rotation">
+                                            <li>
+                                                <div class="product-rank">1</div>
+                                                <div class="product-info">
+                                                    <div class="fw-bold">Impresora Láser</div>
+                                                    <div class="text-muted small">2 unidades en 90 días</div>
+                                                </div>
+                                                <div class="text-danger">Revisar</div>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Pestaña Categorías -->
+                    <section class="tab-pane fade" id="categorias" role="tabpanel">
+                        <div class="content-container">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h2 class="section-title mb-0">Gestión de Categorías</h2>
+                                <button class="btn btn-primary" id="btnNuevaCategoria" data-bs-toggle="modal" data-bs-target="#categoryModal" aria-label="Agregar nueva categoría">
+                                    <i class="bi bi-plus-circle me-2" aria-hidden="true"></i> Nueva Categoría
+                                </button>
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i>
+                                <strong>Organiza tus productos:</strong> Crea categorías para clasificar y encontrar productos más fácilmente.
+                            </div>
+
+                            <!-- Lista de categorías -->
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Nombre</th>
+                                            <th>Descripción</th>
+                                            <th>Productos</th>
+                                            <th>Estado</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="categoriesList">
+                                        <!-- Se llena dinámicamente con JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Pestaña Movimientos -->
+                    <section class="tab-pane fade" id="movimientos" role="tabpanel">
+                        <div class="content-container">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h2 class="section-title mb-0">Movimientos de Inventario</h2>
+                                <button class="btn btn-primary" id="btnNuevoMovimiento" data-bs-toggle="modal" data-bs-target="#movementModal">
+                                    <i class="bi bi-plus-circle me-2"></i> Registrar Movimiento
+                                </button>
+                            </div>
+
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i>
+                                <strong>Historial completo:</strong> Consulta todas las entradas y salidas de productos.
+                            </div>
+
+                            <!-- Filtros de movimientos -->
+                            <div class="row mb-4">
+                                <div class="col-md-3">
+                                    <label for="filterMovTipo" class="form-label">Tipo</label>
+                                    <select id="filterMovTipo" class="form-select">
+                                        <option value="">Todos</option>
+                                        <option value="entrada">Entrada</option>
+                                        <option value="salida">Salida</option>
+                                        <option value="ajuste">Ajuste</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="filterMovFechaDesde" class="form-label">Desde</label>
+                                    <input type="date" id="filterMovFechaDesde" class="form-control">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="filterMovFechaHasta" class="form-label">Hasta</label>
+                                    <input type="date" id="filterMovFechaHasta" class="form-control">
+                                </div>
+                                <div class="col-md-3 d-flex align-items-end">
+                                    <button class="btn btn-primary w-100" id="btnFiltrarMovimientos">
+                                        <i class="bi bi-funnel me-2"></i> Filtrar
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Lista de movimientos -->
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha</th>
+                                            <th>Tipo</th>
+                                            <th>Producto</th>
+                                            <th>Cantidad</th>
+                                            <th>Stock Anterior</th>
+                                            <th>Stock Nuevo</th>
+                                            <th>Usuario</th>
+                                            <th>Motivo</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="movementsList">
+                                        <!-- Se llena dinámicamente con JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Resumen de movimientos -->
+                            <div class="row mt-4">
+                                <div class="col-md-4">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <h5 class="text-success">Entradas</h5>
+                                            <h2 id="totalEntradas">0</h2>
+                                            <p class="text-muted">unidades</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <h5 class="text-danger">Salidas</h5>
+                                            <h2 id="totalSalidas">0</h2>
+                                            <p class="text-muted">unidades</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <h5 class="text-primary">Total Movimientos</h5>
+                                            <h2 id="totalMovimientos">0</h2>
+                                            <p class="text-muted">registros</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Pestaña Ajustes (CONTENIDO ORIGINAL) -->
+                    <section class="tab-pane fade" id="ajustes" role="tabpanel">
+                        <div class="content-container">
+                            <h2 class="section-title">Ajustes de Inventario</h2>
+                            <p class="text-muted">Realiza ajustes manuales al stock de productos</p>
+                        </div>
+                    </section>
+                </div>
+            </main>
+
+            <footer class="mt-4 py-3 text-center text-muted small" role="contentinfo">
+                <p class="mb-0">© 2025 MarketWorld. Todos los derechos reservados.</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- NUEVO: Modal para agregar/editar producto -->
+    <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="productModalLabel">Agregar Nuevo Producto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="productForm" novalidate>
+                        <input type="hidden" id="productId">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="productCodigo" class="form-label">Código *</label>
+                                <input type="text" class="form-control" id="productCodigo" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="productNombre" class="form-label">Nombre *</label>
+                                <input type="text" class="form-control" id="productNombre" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="productDescripcion" class="form-label">Descripción</label>
+                            <textarea class="form-control" id="productDescripcion" rows="2"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="productCategoria" class="form-label">Categoría *</label>
+                                <select class="form-select" id="productCategoria" required>
+                                    <option value="">Seleccionar categoría...</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="productUnidad" class="form-label">Unidad</label>
+                                <select class="form-select" id="productUnidad">
+                                    <option value="Unidad">Unidad</option>
+                                    <option value="Kg">Kilogramo (Kg)</option>
+                                    <option value="Litro">Litro</option>
+                                    <option value="Caja">Caja</option>
+                                    <option value="Paquete">Paquete</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="productPrecio" class="form-label">Precio *</label>
+                                <input type="number" class="form-control" id="productPrecio" min="0" step="0.01" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="productCosto" class="form-label">Costo</label>
+                                <input type="number" class="form-control" id="productCosto" min="0" step="0.01">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Margen</label>
+                                <div class="form-control-plaintext"><strong id="margenCalculado">0%</strong></div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="productStock" class="form-label">Stock Actual</label>
+                                <input type="number" class="form-control" id="productStock" min="0" value="0">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="productStockMinimo" class="form-label">Stock Mínimo</label>
+                                <input type="number" class="form-control" id="productStockMinimo" min="0" value="0">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label for="productProveedor" class="form-label">Proveedor</label>
+                                <input type="text" class="form-control" id="productProveedor">
+                            </div>
+                            <div class="col-md-4 mb-3 d-flex align-items-end">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="productActivo" checked>
+                                    <label class="form-check-label" for="productActivo">Producto Activo</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Guardar Producto</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar/editar categoría -->
+    <div class="modal fade" id="categoryModal" tabindex="-1" aria-labelledby="categoryModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="categoryModalLabel">Nueva Categoría</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="categoryForm">
+                        <input type="hidden" id="categoryId">
+                        <div class="mb-3">
+                            <label for="categoryNombre" class="form-label">Nombre *</label>
+                            <input type="text" class="form-control" id="categoryNombre" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="categoryDescripcion" class="form-label">Descripción</label>
+                            <textarea class="form-control" id="categoryDescripcion" rows="3"></textarea>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="categoryActiva" checked>
+                            <label class="form-check-label" for="categoryActiva">Categoría Activa</label>
+                        </div>
+                        <div class="text-end mt-3">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Guardar Categoría</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para registrar movimiento -->
+    <div class="modal fade" id="movementModal" tabindex="-1" aria-labelledby="movementModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="movementModalLabel">Registrar Movimiento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="movementForm">
+                        <div class="mb-3">
+                            <label for="movementTipo" class="form-label">Tipo de Movimiento *</label>
+                            <select class="form-select" id="movementTipo" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="entrada">Entrada</option>
+                                <option value="salida">Salida</option>
+                                <option value="ajuste">Ajuste</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="movementProducto" class="form-label">Producto *</label>
+                            <select class="form-select" id="movementProducto" required>
+                                <option value="">Seleccionar producto...</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="movementCantidad" class="form-label">Cantidad *</label>
+                            <input type="number" class="form-control" id="movementCantidad" min="1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="movementMotivo" class="form-label">Motivo</label>
+                            <textarea class="form-control" id="movementMotivo" rows="2" placeholder="Describe el motivo del movimiento..."></textarea>
+                        </div>
+                        <div class="text-end">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Registrar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Scripts del sistema -->
+    <script src="../js/utils.js"></script>
+    <script src="../js/data.js"></script>
+    <script src="../js/notifications.js"></script>
+    <script src="../js/auth-check.js"></script>
+    <script src="../js/sidebar-toggle.js"></script>
+    <script src="../js/inventario.js"></script>
+</body>
+</html>

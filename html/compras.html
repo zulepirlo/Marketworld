@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketWorld - Compras y Proveedores</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Hoja de estilos módulo compras -->
+    <link rel="stylesheet" href="../css/compras.css">
+    <link rel="stylesheet" href="../css/notifications.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Barra de navegación lateral -->
+        <aside class="sidebar" aria-label="Navegación principal">
+            <div class="sidebar-header">
+                <div class="brand">MarketWorld</div>
+            </div>
+            <nav aria-label="Menú principal">
+                <ul class="nav flex-column mt-4">
+                    <li class="nav-item">
+                        <a class="nav-link" href="inicio.html" aria-current="false">
+                            <i class="bi bi-house-door" aria-hidden="true"></i>
+                            <span class="nav-text">Inicio</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html" aria-current="false">
+                            <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                            <span class="nav-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="inventario.html" aria-current="false">
+                            <i class="bi bi-box-seam" aria-hidden="true"></i>
+                            <span class="nav-text">Inventario</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="facturacion.html" aria-current="false">
+                            <i class="bi bi-receipt" aria-hidden="true"></i>
+                            <span class="nav-text">Facturación</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="contabilidad.html" aria-current="false">
+                            <i class="bi bi-cash-coin" aria-hidden="true"></i>
+                            <span class="nav-text">Contabilidad</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="compras.html" aria-current="page">
+                            <i class="bi bi-cart" aria-hidden="true"></i>
+                            <span class="nav-text">Compras</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="crm.html" aria-current="false">
+                            <i class="bi bi-people" aria-hidden="true"></i>
+                            <span class="nav-text">CRM</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="reporte.html" aria-current="false">
+                            <i class="bi bi-bar-chart" aria-hidden="true"></i>
+                            <span class="nav-text">Reportes</span>
+                        </a>
+                    </li>
+                    <li class="nav-item mt-4">
+                        <a class="nav-link" href="configuracion.html" aria-current="false">
+                            <i class="bi bi-gear" aria-hidden="true"></i>
+                            <span class="nav-text">Configuración</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-danger" href="#" id="logoutBtn">
+                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                            <span class="nav-text">Cerrar Sesión</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Contenido principal módulo compras -->
+        <div class="main-content-wrapper">
+            <header class="top-bar" role="banner" aria-label="Barra superior">
+                <div class="search-bar" role="search" aria-label="Buscar">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <label for="globalSearch" class="visually-hidden">Buscar</label>
+                    <input id="globalSearch" type="text" class="form-control" placeholder="Buscar compras, proveedores..." />
+                </div>
+
+                <div class="user-info" role="region" aria-label="Información del usuario">
+                    <!-- Notificaciones -->
+                    <div class="notification-container position-relative me-3" aria-hidden="false">
+                        <button class="btn btn-link position-relative" id="notificationBell" aria-label="Notificaciones">
+                            <i class="bi bi-bell fs-5" aria-hidden="true"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationBadge" style="display: none;">0</span>
+                        </button>
+                        <div class="notification-dropdown" id="notificationDropdown" style="display: none;">
+                            <div id="notificationsList"></div>
+                        </div>
+                    </div>
+
+                    <!-- Información del usuario actual -->
+                    <div class="d-flex align-items-center">
+                        <img src="https://ui-avatars.com/api/?name=Admin+User&background=0d6ef0&color=fff" alt="Avatar Admin User" width="40" height="40" id="userAvatar" />
+                        <div class="ms-2">
+                            <div class="fw-bold" id="userName">Admin User</div>
+                            <div class="small text-muted" id="userRole">Administrador</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main id="mainContent" class="main-content" role="main" aria-label="Contenido principal">
+                <!-- KPIs dinámicos -->
+                <section class="dashboard-cards row mb-4" aria-label="Resumen financiero y proveedores">
+                    <div class="col-md-3">
+                        <article class="balance-card" aria-labelledby="totalPagarTitle">
+                            <div id="totalPagarTitle" class="title">Total a Pagar</div>
+                            <div class="amount" id="kpiTotalPagar">$0.00</div>
+                        </article>
+                    </div>
+                    <div class="col-md-3">
+                        <article class="balance-card" aria-labelledby="comprasMesTitle" style="background: linear-gradient(135deg, #2ecc71, #16a085);">
+                            <div id="comprasMesTitle" class="title">Compras Este Mes</div>
+                            <div class="amount" id="kpiComprasMes">$0.00</div>
+                        </article>
+                    </div>
+                    <div class="col-md-3">
+                        <article class="balance-card" aria-labelledby="comprasPendientesTitle" style="background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                            <div id="comprasPendientesTitle" class="title">Compras Pendientes</div>
+                            <div class="amount" id="kpiComprasPendientes">0</div>
+                        </article>
+                    </div>
+                    <div class="col-md-3">
+                        <article class="balance-card" aria-labelledby="proveedoresActivosTitle" style="background: linear-gradient(135deg, #f39c12, #d35400);">
+                            <div id="proveedoresActivosTitle" class="title">Proveedores Activos</div>
+                            <div class="amount" id="kpiProveedoresActivos">0</div>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- Tabs -->
+                <nav aria-label="Pestañas de módulo compras" class="mb-4">
+                    <ul class="nav nav-tabs">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-bs-toggle="tab" href="#new-purchase" role="tab" aria-controls="new-purchase" aria-selected="true">Nueva Compra</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#purchase-history" role="tab" aria-controls="purchase-history" aria-selected="false">Historial Compras</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#suppliers" role="tab" aria-controls="suppliers" aria-selected="false">Proveedores</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#payments" role="tab" aria-controls="payments" aria-selected="false">Pagos</a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <div class="tab-content">
+                    <!-- Pestaña: Nueva Compra -->
+                    <section class="tab-pane fade show active" id="new-purchase" role="tabpanel">
+                        <div class="content-container">
+                            <h4 class="section-title">Nueva Orden de Compra</h4>
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="card mb-4">
+                                        <header class="card-header bg-light">
+                                            <h5 class="mb-0">Proveedor</h5>
+                                        </header>
+                                        <div class="card-body">
+                                            <div class="row mb-3">
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="selectProveedor" class="form-label">Seleccionar Proveedor</label>
+                                                        <div class="d-flex gap-2">
+                                                            <select id="selectProveedor" class="form-select">
+                                                                <option value="">Seleccionar proveedor</option>
+                                                            </select>
+                                                            <button type="button" class="btn btn-primary" id="btnNuevoProveedorRapido" title="Nuevo Proveedor">
+                                                                <i class="bi bi-plus-lg"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="mb-3">
+                                                        <label for="fechaCompra" class="form-label">Fecha Compra</label>
+                                                        <input id="fechaCompra" type="date" class="form-control">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="mb-3">
+                                                        <label for="numeroOrden" class="form-label">N° Orden</label>
+                                                        <input id="numeroOrden" type="text" class="form-control" readonly>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="alert alert-info" role="status" id="alertEstadoCuenta" style="display:none;">
+                                                <i class="bi bi-info-circle me-2" aria-hidden="true"></i>
+                                                <strong>Estado de cuenta:</strong>
+                                                <span id="estadoCuentaTexto"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <section class="card mb-4">
+                                        <header class="card-header bg-light">
+                                            <h5 class="mb-0">Productos a Comprar</h5>
+                                        </header>
+                                        <div class="card-body">
+                                            <div class="row mb-3">
+                                                <div class="col-md-6">
+                                                    <label for="buscarProducto" class="form-label">Buscar Producto</label>
+                                                    <div class="input-group position-relative">
+                                                        <input id="buscarProducto" type="text" class="form-control" placeholder="SKU o nombre del producto" autocomplete="off">
+                                                        <button id="btnBuscarProducto" class="btn btn-outline-primary" type="button">
+                                                            <i class="bi bi-search" aria-hidden="true"></i> Buscar
+                                                        </button>
+                                                    </div>
+                                                    <div id="autocompleteProductos" class="autocomplete-list" style="display:none;"></div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label for="cantidadProducto" class="form-label">Cantidad</label>
+                                                    <input id="cantidadProducto" type="number" class="form-control" value="1" min="1">
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label for="precioCompraProducto" class="form-label">Precio Compra</label>
+                                                    <input id="precioCompraProducto" type="number" class="form-control" value="0" min="0" step="0.01">
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <button class="btn btn-primary" id="btnAgregarCarrito" type="button">
+                                                    <i class="bi bi-plus-circle me-2" aria-hidden="true"></i> Agregar al Carrito
+                                                </button>
+                                            </div>
+                                            <div class="table-responsive">
+                                                <table class="table purchase-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th scope="col">Producto</th>
+                                                            <th scope="col">Precio Unitario</th>
+                                                            <th scope="col">Cantidad</th>
+                                                            <th scope="col">Subtotal</th>
+                                                            <th scope="col">Acciones</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="productosTbody">
+                                                        <tr id="emptyCartRow">
+                                                            <td colspan="5" class="text-center text-muted py-4">
+                                                                <i class="bi bi-cart-x fs-3"></i>
+                                                                <p class="mb-0 mt-2">No hay productos agregados</p>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </section>
+                                </div>
+
+                                <aside class="col-md-4">
+                                    <section class="card mb-4">
+                                        <header class="card-header bg-light">
+                                            <h5 class="mb-0">Resumen de Compra</h5>
+                                        </header>
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Subtotal:</span>
+                                                <span id="subtotalVal">$0.00</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>IVA (19%):</span>
+                                                <span id="ivaVal">$0.00</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Descuento (%):</span>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <input type="number" id="descuentoPorcentaje" class="form-control form-control-sm" value="0" min="0" max="100" style="width:70px;">
+                                                    <span id="descuentoVal" class="text-success">-$0.00</span>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Envío:</span>
+                                                <input type="number" id="envioInput" class="form-control form-control-sm" value="0" min="0" step="0.01" style="width:100px;">
+                                            </div>
+                                            <hr>
+                                            <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
+                                                <span>Total:</span>
+                                                <span id="totalVal">$0.00</span>
+                                            </div>
+                                            <div class="form-check mb-3">
+                                                <input class="form-check-input" type="checkbox" id="affectInventory" checked>
+                                                <label class="form-check-label" for="affectInventory">
+                                                    Afectar automáticamente al inventario
+                                                </label>
+                                            </div>
+                                            <div class="d-grid gap-2">
+                                                <button class="btn btn-success" id="btnRegistrarCompra" type="button">
+                                                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i> Registrar Compra
+                                                </button>
+                                                <button class="btn btn-outline-secondary" id="btnLimpiarCompra" type="button">
+                                                    <i class="bi bi-x-circle me-2" aria-hidden="true"></i> Limpiar
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </section>
+
+                                    <section class="card">
+                                        <header class="card-header bg-light">
+                                            <h5 class="mb-0">Información Adicional</h5>
+                                        </header>
+                                        <div class="card-body">
+                                            <div class="mb-3">
+                                                <label for="terminosPago" class="form-label">Términos de Pago</label>
+                                                <select id="terminosPago" class="form-select">
+                                                    <option value="Contado">Contado</option>
+                                                    <option value="30 días" selected>30 días</option>
+                                                    <option value="60 días">60 días</option>
+                                                    <option value="90 días">90 días</option>
+                                                </select>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="fechaVencimiento" class="form-label">Fecha Vencimiento</label>
+                                                <input id="fechaVencimiento" type="date" class="form-control">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="observacionesCompra" class="form-label">Observaciones</label>
+                                                <textarea id="observacionesCompra" class="form-control" rows="3" placeholder="Notas adicionales..."></textarea>
+                                            </div>
+                                        </div>
+                                    </section>
+                                </aside>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Pestaña: Historial de Compras -->
+                    <section class="tab-pane fade" id="purchase-history" role="tabpanel">
+                        <div class="content-container">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h4 class="section-title mb-0">Historial de Compras</h4>
+                                <div>
+                                    <button class="btn btn-outline-secondary me-2" type="button" id="btnExportarHistorial">
+                                        <i class="bi bi-download me-2" aria-hidden="true"></i> Exportar
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-md-3">
+                                    <label for="fechaInicio" class="form-label">Fecha Inicio</label>
+                                    <input id="fechaInicio" type="date" class="form-control">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="fechaFin" class="form-label">Fecha Fin</label>
+                                    <input id="fechaFin" type="date" class="form-control">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="estadoFiltro" class="form-label">Estado</label>
+                                    <select id="estadoFiltro" class="form-select">
+                                        <option value="Todos">Todos</option>
+                                        <option value="Pendiente">Pendiente</option>
+                                        <option value="Recibido">Recibido</option>
+                                        <option value="Pagado">Pagado</option>
+                                        <option value="Cancelado">Cancelado</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="proveedorFiltro" class="form-label">Proveedor</label>
+                                    <select id="proveedorFiltro" class="form-select">
+                                        <option value="">Todos</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table purchase-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">N° Orden</th>
+                                            <th scope="col">Fecha</th>
+                                            <th scope="col">Proveedor</th>
+                                            <th scope="col">Total</th>
+                                            <th scope="col">Estado</th>
+                                            <th scope="col">Vencimiento</th>
+                                            <th scope="col">Saldo</th>
+                                            <th scope="col">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="historialTbody">
+                                        <tr>
+                                            <td colspan="8" class="text-center text-muted py-4">No hay compras registradas</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Pestaña: Proveedores -->
+                    <section class="tab-pane fade" id="suppliers" role="tabpanel">
+                        <div class="content-container">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h4 class="section-title mb-0">Gestión de Proveedores</h4>
+                                <button class="btn btn-primary" type="button" id="btnNuevoProveedor">
+                                    <i class="bi bi-plus-circle me-2" aria-hidden="true"></i> Nuevo Proveedor
+                                </button>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-7">
+                                    <div class="input-group mb-4">
+                                        <label for="buscarProveedorListado" class="visually-hidden">Buscar proveedor</label>
+                                        <input id="buscarProveedorListado" type="text" class="form-control" placeholder="Buscar proveedor...">
+                                        <button class="btn btn-outline-primary" type="button" id="btnBuscarProveedor">
+                                            <i class="bi bi-search" aria-hidden="true"></i> Buscar
+                                        </button>
+                                    </div>
+
+                                    <div class="table-responsive">
+                                        <table class="table purchase-table">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">Proveedor</th>
+                                                    <th scope="col">Contacto</th>
+                                                    <th scope="col">Compras</th>
+                                                    <th scope="col">Saldo</th>
+                                                    <th scope="col">Acciones</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="proveedoresTbody">
+                                                <tr>
+                                                    <td colspan="5" class="text-center text-muted py-4">No hay proveedores registrados</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <aside class="col-md-5">
+                                    <section class="card" id="detalleProveedorCard">
+                                        <header class="card-header bg-light">
+                                            <h5 class="mb-0">Detalle del Proveedor</h5>
+                                        </header>
+                                        <div class="card-body" id="detalleProveedorBody">
+                                            <div class="text-center text-muted py-4">
+                                                <i class="bi bi-person-lines-fill fs-1"></i>
+                                                <p class="mt-2">Seleccione un proveedor para ver su detalle</p>
+                                            </div>
+                                        </div>
+                                    </section>
+                                </aside>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Pestaña: Pagos -->
+                    <section class="tab-pane fade" id="payments" role="tabpanel">
+                        <div class="content-container">
+                            <h4 class="section-title">Gestión de Pagos a Proveedores</h4>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <section class="card mb-4">
+                                        <header class="card-header bg-light">
+                                            <h5 class="mb-0">Registrar Nuevo Pago</h5>
+                                        </header>
+                                        <div class="card-body">
+                                            <div class="mb-3">
+                                                <label for="selectProveedorPago" class="form-label">Proveedor</label>
+                                                <select id="selectProveedorPago" class="form-select">
+                                                    <option value="">Seleccionar proveedor</option>
+                                                </select>
+                                            </div>
+                                            <div class="mb-3" id="comprasPendientesPago">
+                                                <label class="form-label">Compras Pendientes</label>
+                                                <div id="listaComprasPendientes" class="border rounded p-2" style="max-height:150px;overflow-y:auto;">
+                                                    <p class="text-muted small mb-0">Seleccione un proveedor</p>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="montoPagar" class="form-label">Monto a Pagar</label>
+                                                <input id="montoPagar" type="number" class="form-control" value="0" min="0" step="0.01">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Método de Pago</label>
+                                                <div class="payment-methods d-flex gap-2" id="metodosPago">
+                                                    <button type="button" class="payment-method active" data-metodo="Transferencia">
+                                                        <i class="bi bi-bank" aria-hidden="true"></i>
+                                                        <div>Transferencia</div>
+                                                    </button>
+                                                    <button type="button" class="payment-method" data-metodo="Tarjeta">
+                                                        <i class="bi bi-credit-card" aria-hidden="true"></i>
+                                                        <div>Tarjeta</div>
+                                                    </button>
+                                                    <button type="button" class="payment-method" data-metodo="Efectivo">
+                                                        <i class="bi bi-cash-coin" aria-hidden="true"></i>
+                                                        <div>Efectivo</div>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="referenciaPago" class="form-label">Referencia de Pago</label>
+                                                <input id="referenciaPago" type="text" class="form-control" placeholder="Número de transacción">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="fechaPago" class="form-label">Fecha de Pago</label>
+                                                <input id="fechaPago" type="date" class="form-control">
+                                            </div>
+                                            <div class="d-grid">
+                                                <button class="btn btn-success" id="btnRegistrarPago" type="button">
+                                                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i> Registrar Pago
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </section>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <section class="card">
+                                        <header class="card-header bg-light">
+                                            <h5 class="mb-0">Historial de Pagos</h5>
+                                        </header>
+                                        <div class="card-body">
+                                            <div class="mb-3">
+                                                <label for="filtrarProveedorPago" class="form-label">Filtrar por Proveedor</label>
+                                                <select id="filtrarProveedorPago" class="form-select">
+                                                    <option value="">Todos los proveedores</option>
+                                                </select>
+                                            </div>
+                                            <div class="payment-history" id="historialPagosContainer" role="list">
+                                                <p class="text-center text-muted py-4">No hay pagos registrados</p>
+                                            </div>
+                                            <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                                                <div class="fw-bold">Total pagado:</div>
+                                                <div class="text-success fw-bold" id="totalPagadoFiltro">$0.00</div>
+                                            </div>
+                                        </div>
+                                    </section>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+
+            <footer class="app-footer mt-4" role="contentinfo">
+                <div class="text-center small text-muted py-3">© 2025 MarketWorld</div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Modal: Nuevo/Editar Proveedor -->
+    <div class="modal fade" id="modalProveedor" tabindex="-1" aria-labelledby="modalProveedorLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalProveedorLabel">Nuevo Proveedor</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="proveedorIdEdit">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="provNombre" class="form-label">Nombre / Razón Social *</label>
+                            <input type="text" class="form-control" id="provNombre" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="provNit" class="form-label">NIT / Documento *</label>
+                            <input type="text" class="form-control" id="provNit" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="provContacto" class="form-label">Persona de Contacto</label>
+                            <input type="text" class="form-control" id="provContacto">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="provEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="provEmail">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="provTelefono" class="form-label">Teléfono</label>
+                            <input type="text" class="form-control" id="provTelefono">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="provCiudad" class="form-label">Ciudad</label>
+                            <input type="text" class="form-control" id="provCiudad">
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label for="provDireccion" class="form-label">Dirección</label>
+                            <input type="text" class="form-control" id="provDireccion">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="provTerminos" class="form-label">Términos de Pago</label>
+                            <select class="form-select" id="provTerminos">
+                                <option value="Contado">Contado</option>
+                                <option value="30 días" selected>30 días</option>
+                                <option value="60 días">60 días</option>
+                                <option value="90 días">90 días</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="provDescuento" class="form-label">Descuento (%)</label>
+                            <input type="number" class="form-control" id="provDescuento" value="0" min="0" max="100">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="provTipo" class="form-label">Tipo</label>
+                            <select class="form-select" id="provTipo">
+                                <option value="Regular">Regular</option>
+                                <option value="Premium">Premium</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="btnGuardarProveedor">
+                        <i class="bi bi-check-circle me-1"></i> Guardar Proveedor
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Detalle de Compra -->
+    <div class="modal fade" id="modalDetalleCompra" tabindex="-1" aria-labelledby="modalDetalleCompraLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalDetalleCompraLabel">Detalle de Compra</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body" id="detalleCompraBody">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-outline-primary" id="btnImprimirCompra">
+                        <i class="bi bi-printer me-1"></i> Imprimir
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/data.js"></script>
+    <script src="../js/notifications.js"></script>
+    <script src="../js/auth-check.js"></script>
+    <script src="../js/sidebar-toggle.js"></script>
+    <script src="../js/compras.js"></script>
+</body>
+</html>
